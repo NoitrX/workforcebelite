@@ -1,26 +1,58 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
+import { PrismaService } from 'prisma/prisma.service';
 
 @Injectable()
 export class RolesService {
-  create(createRoleDto: CreateRoleDto) {
-    return 'This action adds a new role';
+  constructor(private prisma: PrismaService) {}
+  async create(createRoleDto: CreateRoleDto) {
+    const { roleName } = createRoleDto;
+    // Cari Dulu apakah role Sudah Ada
+    const isExists = await this.prisma.role.findUnique({
+      where: { roleName: roleName },
+    });
+
+    if (isExists) {
+      throw new ConflictException(
+        `Role with name '${roleName}' already exists.`,
+      );
+    }
+
+    const createRole = await this.prisma.role.create({
+      data: {
+        roleName: roleName,
+      },
+    });
+
+    return createRole
   }
 
-  findAll() {
-    return `This action returns all roles`;
+  async findAll() {
+    return await this.prisma.role.findMany()
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} role`;
+ async findOne(id: number) {
+    return await this.prisma.role.findFirst({
+      where:{ id: id}
+    });
   }
 
-  update(id: number, updateRoleDto: UpdateRoleDto) {
-    return `This action updates a #${id} role`;
+ async update(id: number, updateRoleDto: UpdateRoleDto) {
+    const existingRole = await this.findOne(id)
+     if (!existingRole) {
+      throw new NotFoundException(`Role with ID ${id} not found`);
+    }
+
+    return await this.prisma.role.update({
+      where: {id},
+      data: updateRoleDto
+    })
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} role`;
+  async remove(id: number) {
+    return await this.prisma.role.delete({
+      where: {id}
+    });
   }
 }
