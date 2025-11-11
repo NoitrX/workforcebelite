@@ -1,0 +1,128 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+model Role {
+  id        Int       @id @default(autoincrement())
+  roleName  String
+  createdAt DateTime
+  updatedAt DateTime?
+  users     User[]
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  nip           String         @unique
+  fullName      String
+  email         String
+  password      String
+  imageProfile  String
+  employeStatus EmployeStatus  @default(INACTIVE)
+  address       String
+  upline        String
+  roleId        Int
+  createdAt     DateTime
+  updatedAt     DateTime?
+  role          Role           @relation(fields: [roleId], references: [id])
+  refreshToken  RefreshToken[]
+  task          Task[]
+  subtask       Subtask[]
+  taskWorker TaskWorker[]
+}
+
+model RefreshToken {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  token     String
+  expiredAt DateTime
+  isRevoked Boolean   @default(false)
+  createdAt DateTime
+  updatedAt DateTime?
+  user      User[]
+}
+
+model Task {
+  id         Int        @id @default(autoincrement())
+  taskName   String
+  detailTask String
+  assignerId Int
+  startDate  DateTime
+  endDate    DateTime
+  status     TaskStatus @default(PENDING)
+  createdAt  DateTime
+  updatedAt  DateTime?
+  user       User       @relation(fields: [assignerId], references: [id])
+  subtask    Subtask[]
+  taskWorker TaskWorker[]
+}
+
+model Subtask {
+  id            Int           @id @default(autoincrement())
+  subtaskName   String
+  detailSubtask String
+  workerId      Int
+  taskId        Int
+  startDate     DateTime
+  endDate       DateTime
+  status        SubtaskStatus @default(PENDING)
+  createdAt     DateTime
+  updatedAt     DateTime?
+  task          Task          @relation(fields: [taskId], references: [id])
+  worker        User          @relation(fields: [workerId], references: [id])
+}
+
+model TaskWorker {
+  id        Int       @id @default(autoincrement())
+  taskId    Int
+  userId    Int
+  createdAt DateTime
+  updatedAt DateTime?
+  task Task @relation(fields: [taskId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Attendance {
+  id Int @id @default(autoincrement())
+  userId Int
+  workDate DateTime
+  comingHour String
+  backHour String
+  status AttendaceStatus
+  createdAt DateTime
+  updatedAt DateTime?
+}
+
+
+enum AttendaceStatus {
+  LATE
+  ONTIME
+  OVERTIME
+}
+
+enum TaskStatus {
+  COMPLETED
+  PENDING
+  ONPROGRESS
+}
+
+enum SubtaskStatus {
+  COMPLETED
+  PENDING
+  ONPROGRESS
+}
+
+enum EmployeStatus {
+  ACTIVE
+  INACTIVE
+}
