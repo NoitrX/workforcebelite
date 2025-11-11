@@ -5,8 +5,8 @@
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
+ 
 }
 
 datasource db {
@@ -32,7 +32,7 @@ model User {
   address       String
   upline        String
   roleId        Int
-  createdAt     DateTime
+  createdAt DateTime @default(now())
   updatedAt     DateTime?
   role          Role           @relation(fields: [roleId], references: [id])
   refreshToken  RefreshToken[]
@@ -47,9 +47,9 @@ model RefreshToken {
   token     String
   expiredAt DateTime
   isRevoked Boolean   @default(false)
-  createdAt DateTime
+  createdAt DateTime @default(now())
   updatedAt DateTime?
-  user      User[]
+  user      User @relation(fields: [userId], references: [id])
 }
 
 model Task {
@@ -60,7 +60,7 @@ model Task {
   startDate  DateTime
   endDate    DateTime
   status     TaskStatus @default(PENDING)
-  createdAt  DateTime
+  createdAt DateTime @default(now())
   updatedAt  DateTime?
   user       User       @relation(fields: [assignerId], references: [id])
   subtask    Subtask[]
@@ -76,7 +76,7 @@ model Subtask {
   startDate     DateTime
   endDate       DateTime
   status        SubtaskStatus @default(PENDING)
-  createdAt     DateTime
+  createdAt DateTime @default(now())
   updatedAt     DateTime?
   task          Task          @relation(fields: [taskId], references: [id])
   worker        User          @relation(fields: [workerId], references: [id])
